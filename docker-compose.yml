@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+
+  db:
+    image: mongo:6
+    container_name: mongodb
+    restart: always
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    image: tejasmr/docker-backend:latest
+    container_name: backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://db:27017/mydb
+    depends_on:
+      - db
+
+  frontend:
+    image: tejasmr/docker-frontend:latest
+    container_name: frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  ai-agent:
+    image: tejasmr/docker-ai-agent:latest
+    container_name: ai-agent
+    ports:
+      - "7000:6000"
+
+volumes:
+  mongo-data:
